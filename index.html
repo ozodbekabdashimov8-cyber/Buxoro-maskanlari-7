@@ -1,0 +1,3265 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Buxoro Joylashtirish Statistikasi</title>
+    <meta
+      name="description"
+      content="Buxoro viloyatidagi mehmonxonalar, xostellar va joylashtirish maskanlarining yillar bo'yicha statistik tahlili (grafiklar va jadvallar)."
+    />
+    <meta property="og:title" content="Buxoro Joylashtirish Statistikasi" />
+    <meta
+      property="og:description"
+      content="Buxoro viloyatidagi mehmonxonalar, xostellar va joylashtirish maskanlarining yillar bo'yicha statistik tahlili (grafiklar va jadvallar)."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <style>
+      :root {
+        --bg-canvas: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --bg-hover: #f8fafc;
+        --border-hairline: #e2e8f0;
+        --border-strong: #cbd5e1;
+
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+
+        --accent-primary: #1d4ed8;
+        --accent-primary-hover: #1e40af;
+        --accent-soft: #eff6ff;
+
+        --series-hotel: #1d4ed8;
+        --series-hostel: #0d9488;
+        --series-guesthouse: #d97706;
+        --series-other: #64748b;
+        --series-total: #0f172a;
+
+        --status-up: #15803d;
+        --status-up-bg: #f0fdf4;
+        --status-down: #b91c1c;
+        --status-down-bg: #fef2f2;
+
+        --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --sidebar-width: 264px;
+        --topbar-height: 64px;
+        --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mono-num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* App Shell Layout */
+      .app-shell {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: var(--sidebar-width);
+        flex-shrink: 0;
+        background-color: var(--bg-surface);
+        border-right: 1px solid var(--border-hairline);
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        z-index: 30;
+      }
+
+      .sidebar-brand {
+        height: var(--topbar-height);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .brand-wordmark {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .sidebar-nav {
+        padding: 20px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+      }
+
+      .nav-section-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        padding: 8px 12px 6px;
+      }
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        width: 100%;
+        text-align: left;
+      }
+
+      .nav-link:hover {
+        background-color: var(--bg-subtle);
+        color: var(--text-primary);
+      }
+
+      .nav-link.active {
+        background-color: var(--accent-soft);
+        color: var(--accent-primary);
+        font-weight: 600;
+      }
+
+      .nav-link svg {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-footer {
+        padding: 18px 20px;
+        border-top: 1px solid var(--border-hairline);
+        font-size: 12.5px;
+        color: var(--text-muted);
+        line-height: 1.5;
+      }
+
+      .sidebar-footer-title {
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+      }
+
+      /* Main Workspace */
+      .workspace {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Top Header Bar (3-zone contract) */
+      .topbar {
+        height: var(--topbar-height);
+        background-color: var(--bg-surface);
+        border-bottom: 1px solid var(--border-hairline);
+        padding: 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+
+      .mobile-menu-btn {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .breadcrumb-current {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        font-size: 13.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .btn-secondary {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        color: var(--text-primary);
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--bg-subtle);
+      }
+
+      .btn-primary {
+        background-color: var(--accent-primary);
+        border: 1px solid var(--accent-primary);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--accent-primary-hover);
+        border-color: var(--accent-primary-hover);
+      }
+
+      /* Main Content Container */
+      .main-content {
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 32px 32px 56px;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      /* Page Intro Hero Header */
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .page-header-text {
+        max-width: 680px;
+      }
+
+      .page-kicker {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .page-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+        font-weight: 700;
+        line-height: 1.18;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        margin: 0 0 10px;
+        text-wrap: balance;
+      }
+
+      .page-subtitle {
+        font-size: 15px;
+        color: var(--text-secondary);
+        margin: 0;
+        max-width: 62ch;
+      }
+
+      /* Segmented Control */
+      .segmented-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        background-color: var(--bg-subtle);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+      }
+
+      .seg-btn {
+        height: 32px;
+        padding: 0 12px;
+        border: none;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .seg-btn:hover {
+        color: var(--text-primary);
+      }
+
+      .seg-btn.active {
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      }
+
+      /* KPI Strip */
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .kpi-cell {
+        padding: 22px 24px;
+        border-right: 1px solid var(--border-hairline);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .kpi-cell:last-child {
+        border-right: none;
+      }
+
+      .kpi-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .kpi-value {
+        font-family: var(--font-display);
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .kpi-delta {
+        font-size: 13px;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .delta-positive {
+        color: var(--status-up);
+        font-weight: 600;
+      }
+
+      .delta-negative {
+        color: var(--status-down);
+        font-weight: 600;
+      }
+
+      /* Surface Cards (Single-Elevation Depth) */
+      .panel {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .panel-title {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--text-primary);
+        margin: 0 0 4px;
+      }
+
+      .panel-subtitle {
+        font-size: 13.5px;
+        color: var(--text-muted);
+        margin: 0;
+      }
+
+      .panel-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Chart Grid Layouts */
+      .charts-primary-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .charts-secondary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .chart-canvas-wrap {
+        position: relative;
+        width: 100%;
+        height: 330px;
+      }
+
+      .chart-canvas-wrap.compact {
+        height: 290px;
+      }
+
+      .chart-fallback {
+        display: none;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 24px;
+        color: var(--text-muted);
+        background-color: var(--bg-subtle);
+        border-radius: var(--radius-md);
+        font-size: 14px;
+      }
+
+      /* Legend Strip (Clean inline typography, no pill boxes) */
+      .chart-legend-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 20px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-hairline);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .legend-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      /* Doughnut Center Overlay + Breakdown List */
+      .doughnut-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        flex: 1;
+        justify-content: space-between;
+      }
+
+      .doughnut-box {
+        position: relative;
+        height: 215px;
+        width: 100%;
+      }
+
+      .doughnut-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .doughnut-center-val {
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .doughnut-center-label {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .breakdown-list {
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .breakdown-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--border-hairline);
+        font-size: 13.5px;
+      }
+
+      .breakdown-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .breakdown-name {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .breakdown-nums {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .breakdown-count {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .breakdown-share {
+        color: var(--text-muted);
+        font-size: 12.5px;
+        min-width: 44px;
+        text-align: right;
+      }
+
+      /* Select Inputs */
+      .select-input,
+      .text-input {
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 13.5px;
+      }
+
+      .search-input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-input-wrap svg {
+        position: absolute;
+        left: 11px;
+        width: 15px;
+        height: 15px;
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+
+      .search-input-wrap .text-input {
+        padding-left: 34px;
+        width: 220px;
+      }
+
+      /* Data Table */
+      .table-scroll {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+        text-align: left;
+      }
+
+      thead th {
+        background-color: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 12.5px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border-hairline);
+        white-space: nowrap;
+        user-select: none;
+      }
+
+      th.sortable {
+        cursor: pointer;
+        transition: color var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      th.sortable:hover {
+        color: var(--text-primary);
+        background-color: #e2e8f0;
+      }
+
+      th.num,
+      td.num {
+        text-align: right;
+      }
+
+      tbody td {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border-hairline);
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr:hover {
+        background-color: var(--bg-hover);
+      }
+
+      tfoot td {
+        background-color: var(--bg-subtle);
+        padding: 12px 14px;
+        border-top: 1px solid var(--border-strong);
+        font-weight: 600;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .sort-indicator {
+        display: inline-block;
+        margin-left: 4px;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .empty-state {
+        padding: 40px 24px;
+        text-align: center;
+        color: var(--text-muted);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      /* Modal / Data Editor Drawer */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.45);
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-dialog {
+        width: 100%;
+        max-width: 920px;
+        max-height: 90vh;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+      }
+
+      .modal-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border-hairline);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .modal-title {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .modal-body {
+        padding: 20px 24px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .modal-footer {
+        padding: 16px 24px;
+        border-top: 1px solid var(--border-hairline);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background-color: var(--bg-subtle);
+      }
+
+      .editor-input {
+        width: 82px;
+        height: 32px;
+        padding: 0 8px;
+        border: 1px solid var(--border-strong);
+        border-radius: 5px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        text-align: right;
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+      }
+
+      .editor-input.year-col {
+        width: 68px;
+        text-align: left;
+      }
+
+      .icon-btn-sm {
+        width: 32px;
+        height: 32px;
+        border-radius: 5px;
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .icon-btn-sm:hover {
+        background-color: var(--status-down-bg);
+        color: var(--status-down);
+        border-color: #fecaca;
+      }
+
+      /* Footer */
+      .site-footer {
+        margin-top: 8px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-hairline);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      /* Hotel Stars, Eco Compliance & Photo Cards */
+      .stars-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .stars-glyphs {
+        color: #d97706;
+        font-size: 13px;
+        letter-spacing: 1px;
+        line-height: 1;
+      }
+
+      .stars-empty {
+        color: #cbd5e1;
+      }
+
+      .stars-label {
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .eco-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .eco-yes {
+        color: #15803d;
+      }
+
+      .eco-partial {
+        color: #b45309;
+      }
+
+      .eco-no {
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .eco-criteria-cell {
+        max-width: 240px;
+        white-space: normal;
+        line-height: 1.4;
+        font-size: 12.5px;
+        color: var(--text-secondary);
+      }
+
+      .hotel-photo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .hotel-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: border-color var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .hotel-card:hover {
+        border-color: var(--border-strong);
+        transform: translateY(-2px);
+      }
+
+      .hotel-card-media {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        background: linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 100%);
+        overflow: hidden;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .hotel-card-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .hotel-media-fallback {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: var(--text-muted);
+        font-size: 13px;
+        padding: 16px;
+        text-align: center;
+      }
+
+      .hotel-card-body {
+        padding: 16px 18px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+
+      .hotel-card-title {
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        line-height: 1.3;
+      }
+
+      .hotel-card-meta {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .hotel-card-ratings {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-hairline);
+        margin-top: auto;
+        flex-wrap: wrap;
+      }
+
+      .hotel-card-note {
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        line-height: 1.45;
+        margin: 2px 0 4px;
+      }
+
+      .hotel-thumb {
+        width: 48px;
+        height: 36px;
+        border-radius: 5px;
+        object-fit: cover;
+        border: 1px solid var(--border-hairline);
+        flex-shrink: 0;
+        display: block;
+        background-color: var(--bg-subtle);
+      }
+
+      .hotel-thumb-mono {
+        width: 48px;
+        height: 36px;
+        border-radius: 5px;
+        border: 1px solid var(--border-hairline);
+        background-color: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-family: var(--font-display);
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .hotel-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hotel-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .form-field.full {
+        grid-column: 1 / -1;
+      }
+
+      .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .form-field .text-input,
+      .form-field .select-input {
+        width: 100%;
+      }
+
+      .table-row-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .icon-btn-edit {
+        width: 30px;
+        height: 30px;
+        border-radius: 5px;
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .icon-btn-edit:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent-primary);
+        border-color: #bfdbfe;
+      }
+
+      /* Responsive Breakpoints */
+      @media (max-width: 1120px) {
+        .charts-primary-grid,
+        .charts-secondary-grid {
+          grid-template-columns: 1fr;
+        }
+        .kpi-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .kpi-cell:nth-child(2) {
+          border-right: none;
+        }
+        .kpi-cell:nth-child(1),
+        .kpi-cell:nth-child(2) {
+          border-bottom: 1px solid var(--border-hairline);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          position: fixed;
+          left: 0;
+          top: 0;
+          transform: translateX(-100%);
+          transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+          box-shadow: 12px 0 32px rgba(15, 23, 42, 0.14);
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .mobile-menu-btn {
+          display: inline-flex;
+        }
+        .topbar {
+          padding: 0 16px;
+          gap: 12px;
+        }
+        .main-content {
+          padding: 20px 16px 40px;
+          gap: 24px;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .kpi-strip {
+          grid-template-columns: 1fr;
+        }
+        .kpi-cell {
+          border-right: none;
+          border-bottom: 1px solid var(--border-hairline);
+        }
+        .kpi-cell:last-child {
+          border-bottom: none;
+        }
+        .topbar-actions .btn-secondary {
+          display: none;
+        }
+        .search-input-wrap .text-input {
+          width: 100%;
+        }
+        .hotel-form-grid {
+          grid-template-columns: 1fr;
+        }
+        .segmented-control {
+          flex-wrap: wrap;
+        }
+      }
+
+      @media (max-width: 1120px) {
+        .hotel-photo-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 680px) {
+        .hotel-photo-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 25;
+      }
+
+      .sidebar-overlay.open {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Asosiy navigatsiya">
+        <div class="sidebar-brand">
+          <a href="#umumiy" class="brand-wordmark">BuxoroStat</a>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Tahlil bo'limlari</div>
+          <a href="#umumiy" class="nav-link active" data-nav="umumiy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+              <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+              <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+            </svg>
+            Umumiy ko'rsatkichlar
+          </a>
+          <a href="#grafiklar" class="nav-link" data-nav="grafiklar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18"></path>
+              <path d="m19 9-5 5-4-4-3 3"></path>
+            </svg>
+            Grafik tahlil
+          </a>
+          <a href="#hududlar" class="nav-link" data-nav="hududlar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Hududlar kesimi
+          </a>
+          <a href="#jadval" class="nav-link" data-nav="jadval">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v18"></path>
+              <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+              <path d="M3 9h18"></path>
+              <path d="M3 15h18"></path>
+            </svg>
+            Yillik jadval
+          </a>
+          <a href="#mehmonxonalar" class="nav-link" data-nav="mehmonxonalar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 21h18"></path>
+              <path d="M5 21V7l8-4v18"></path>
+              <path d="M19 21V11l-6-4"></path>
+              <path d="M9 9v.01"></path>
+              <path d="M9 13v.01"></path>
+              <path d="M9 17v.01"></path>
+            </svg>
+            Mehmonxonalar reyestri
+          </a>
+
+          <div class="nav-section-label" style="margin-top: 12px;">Boshqaruv</div>
+          <button type="button" class="nav-link" id="openEditorSidebarBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+            Raqamlarni tahrirlash
+          </button>
+          <button type="button" class="nav-link" id="exportCsvSidebarBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" x2="12" y1="15" y2="3"></line>
+            </svg>
+            CSV yuklab olish
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-title">Buxoro viloyati</div>
+          <div>Turizm va joylashtirish infratuzilmasi bo'yicha yillik statistik ma'lumotlar paneli</div>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              class="mobile-menu-btn"
+              id="mobileMenuBtn"
+              aria-label="Menyuni ochish"
+              aria-expanded="false"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" x2="20" y1="6" y2="6"></line>
+                <line x1="4" x2="20" y1="12" y2="12"></line>
+                <line x1="4" x2="20" y1="18" y2="18"></line>
+              </svg>
+            </button>
+            <div class="breadcrumb" aria-label="Joriy sahifa yo'li">
+              <span>Buxoro viloyati</span>
+              <span aria-hidden="true">/</span>
+              <span class="breadcrumb-current">Joylashtirish maskanlari statistikasi</span>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button type="button" class="btn btn-secondary" id="openEditorTopBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+              Raqamlarni tahrirlash
+            </button>
+            <button type="button" class="btn btn-primary" id="exportCsvTopBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" x2="12" y1="15" y2="3"></line>
+              </svg>
+              CSV yuklab olish
+            </button>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <!-- Page Intro & Global Range Filter -->
+          <section id="umumiy" class="page-header">
+            <div class="page-header-text">
+              <div class="page-kicker">
+                <span>Buxoro viloyati</span>
+                <span aria-hidden="true">·</span>
+                <span id="kickerRangeText">2018–2025 yillar</span>
+                <span aria-hidden="true">·</span>
+                <span>Mehmonxonalar, xostellar va joylashtirish vositalari</span>
+              </div>
+              <h1 class="page-title">Joylashtirish maskanlarining yillar bo'yicha statistikasi</h1>
+              <p class="page-subtitle">
+                Viloyat hududidagi mehmonxonalar, xostellar, oilaviy mehmon uylari hamda umumiy o'rin-joylar sig'imining dinamik o'sishi va hududiy taqsimoti.
+              </p>
+            </div>
+
+            <div class="segmented-control" role="group" aria-label="Yillar oralig'ini tanlash">
+              <button type="button" class="seg-btn active" data-range="all">Barcha yillar</button>
+              <button type="button" class="seg-btn" data-range="5y">Oxirgi 5 yil</button>
+              <button type="button" class="seg-btn" data-range="3y">Oxirgi 3 yil</button>
+            </div>
+          </section>
+
+          <!-- Executive KPI Strip -->
+          <section class="kpi-strip" aria-label="Asosiy ko'rsatkichlar">
+            <div class="kpi-cell">
+              <div class="kpi-label">
+                <span>Jami joylashtirish maskanlari</span>
+                <span id="kpiYearTotal">2025</span>
+              </div>
+              <div class="kpi-value" id="kpiTotalFacilities">—</div>
+              <div class="kpi-delta" id="kpiTotalDelta">—</div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-label">
+                <span>Mehmonxonalar soni</span>
+                <span id="kpiYearHotels">2025</span>
+              </div>
+              <div class="kpi-value" id="kpiHotelsCount">—</div>
+              <div class="kpi-delta" id="kpiHotelsDelta">—</div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-label">
+                <span>Xostellar soni</span>
+                <span id="kpiYearHostels">2025</span>
+              </div>
+              <div class="kpi-value" id="kpiHostelsCount">—</div>
+              <div class="kpi-delta" id="kpiHostelsDelta">—</div>
+            </div>
+
+            <div class="kpi-cell">
+              <div class="kpi-label">
+                <span>Jami o'rin-joylar sig'imi</span>
+                <span id="kpiYearBeds">2025</span>
+              </div>
+              <div class="kpi-value" id="kpiBedsCount">—</div>
+              <div class="kpi-delta" id="kpiBedsDelta">—</div>
+            </div>
+          </section>
+
+          <!-- Primary Charts Section -->
+          <section id="grafiklar" class="charts-primary-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Yillar bo'yicha o'sish dinamikasi</h2>
+                  <p class="panel-subtitle" id="mainChartSubtitle">
+                    Joylashtirish maskanlari turlari kesimida yillik o'zgarishlar
+                  </p>
+                </div>
+                <div class="panel-controls">
+                  <div class="segmented-control" role="group" aria-label="Ko'rsatkich turi">
+                    <button type="button" class="seg-btn active" data-metric="facilities">Maskanlar</button>
+                    <button type="button" class="seg-btn" data-metric="capacity">O'rin-joylar</button>
+                  </div>
+                  <div class="segmented-control" role="group" aria-label="Grafik ko'rinishi">
+                    <button type="button" class="seg-btn active" data-chart-type="line">Chiziqli</button>
+                    <button type="button" class="seg-btn" data-chart-type="bar">Ustunli</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="chart-canvas-wrap">
+                <canvas id="mainTrendChart" aria-label="Yillar bo'yicha joylashtirish maskanlari dinamikasi grafigi"></canvas>
+                <div class="chart-fallback" id="mainTrendFallback">
+                  Grafikni chizish uchun Chart.js kutubxonasi yuklanmadi. Internet aloqasini tekshiring yoki jadval ko'rinishidan foydalaning.
+                </div>
+              </div>
+
+              <div class="chart-legend-strip" id="mainChartLegend">
+                <div class="legend-item">
+                  <span class="legend-swatch" style="background: var(--series-hotel);"></span>
+                  <span>Mehmonxonalar</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-swatch" style="background: var(--series-hostel);"></span>
+                  <span>Xostellar</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-swatch" style="background: var(--series-guesthouse);"></span>
+                  <span>Oilaviy mehmon uylari</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-swatch" style="background: var(--series-other);"></span>
+                  <span>Boshqa maskanlar</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Composition Doughnut Panel -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Tarkibiy ulush</h2>
+                  <p class="panel-subtitle">Tanlangan yil kesimida toifalar</p>
+                </div>
+                <select class="select-input" id="compositionYearSelect" aria-label="Tarkibiy ulush uchun yilni tanlang"></select>
+              </div>
+
+              <div class="doughnut-layout">
+                <div class="doughnut-box">
+                  <canvas id="compositionChart" aria-label="Joylashtirish maskanlarining tarkibiy ulushi"></canvas>
+                  <div class="doughnut-center">
+                    <span class="doughnut-center-val" id="doughnutTotalVal">—</span>
+                    <span class="doughnut-center-label">Jami maskan</span>
+                  </div>
+                </div>
+
+                <div class="breakdown-list" id="compositionBreakdown"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Secondary Charts Section -->
+          <section id="hududlar" class="charts-secondary-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Yillik o'sish sur'ati (%)</h2>
+                  <p class="panel-subtitle">O'tgan yilga nisbatan foizli o'zgarishlar</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap compact">
+                <canvas id="growthRateChart" aria-label="Yillik foizli o'sish sur'ati grafigi"></canvas>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Tuman va shaharlar kesimi</h2>
+                  <p class="panel-subtitle">Buxoro viloyati hududlari bo'yicha taqsimot</p>
+                </div>
+                <select class="select-input" id="districtFilterSelect" aria-label="Hududlar grafigi uchun toifani tanlang">
+                  <option value="total">Jami maskanlar</option>
+                  <option value="hotels">Mehmonxonalar</option>
+                  <option value="hostels">Xostellar</option>
+                  <option value="guesthouses">Oilaviy mehmon uylari</option>
+                </select>
+              </div>
+              <div class="chart-canvas-wrap compact">
+                <canvas id="districtChart" aria-label="Tuman va shaharlar bo'yicha taqsimot grafigi"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- Statistical Table Section -->
+          <section id="jadval" class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Yillar bo'yicha batafsil statistika jadvali</h2>
+                <p class="panel-subtitle">Ustun sarlavhalarini bosish orqali saralashingiz yoki qidirishingiz mumkin</p>
+              </div>
+              <div class="panel-controls">
+                <div class="search-input-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                  </svg>
+                  <input
+                    type="search"
+                    class="text-input"
+                    id="tableSearchInput"
+                    placeholder="Yil bo'yicha qidirish..."
+                    aria-label="Jadvaldan yil bo'yicha qidirish"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table id="statsTable">
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort="year">Yil <span class="sort-indicator" data-ind="year">↕</span></th>
+                    <th class="num sortable" data-sort="hotels">Mehmonxonalar <span class="sort-indicator" data-ind="hotels">↕</span></th>
+                    <th class="num sortable" data-sort="hostels">Xostellar <span class="sort-indicator" data-ind="hostels">↕</span></th>
+                    <th class="num sortable" data-sort="guesthouses">Oilaviy uylar <span class="sort-indicator" data-ind="guesthouses">↕</span></th>
+                    <th class="num sortable" data-sort="other">Boshqa maskanlar <span class="sort-indicator" data-ind="other">↕</span></th>
+                    <th class="num sortable" data-sort="total">Jami maskanlar <span class="sort-indicator" data-ind="total">↕</span></th>
+                    <th class="num sortable" data-sort="rooms">Xonalar soni <span class="sort-indicator" data-ind="rooms">↕</span></th>
+                    <th class="num sortable" data-sort="beds">O'rin-joylar <span class="sort-indicator" data-ind="beds">↕</span></th>
+                    <th class="num sortable" data-sort="growth">Yillik o'sish <span class="sort-indicator" data-ind="growth">↕</span></th>
+                  </tr>
+                </thead>
+                <tbody id="statsTableBody"></tbody>
+                <tfoot id="statsTableFoot"></tfoot>
+              </table>
+
+              <div class="empty-state" id="tableEmptyState">
+                <div>Kiritilgan qidiruv bo'yicha ma'lumot topilmadi.</div>
+                <button type="button" class="btn btn-secondary" id="clearSearchBtn">Qidiruvni tozalash</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Hotels Star Rating, Eco-Compliance & Photo Showcase Section -->
+          <section id="mehmonxonalar" style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="charts-primary-grid">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Mehmonxonalar: yulduz toifasi va eko-standartlar</h2>
+                    <p class="panel-subtitle">Reyestrdagi mehmonxonalarning yulduz darajalari va ekologik talablarga mosligi</p>
+                  </div>
+                </div>
+                <div class="chart-canvas-wrap compact">
+                  <canvas id="hotelsEcoChart" aria-label="Mehmonxonalarning yulduz toifalari va eko talablarga mosligi grafigi"></canvas>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Eko-talablar bo'yicha xulosa</h2>
+                    <p class="panel-subtitle">Ro'yxatdagi mehmonxonalar tahlili</p>
+                  </div>
+                </div>
+                <div class="breakdown-list" id="hotelsSummaryList" style="border-top: none;"></div>
+                <div style="padding-top: 8px; border-top: 1px solid var(--border-hairline); font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+                  Eko-talablarga javob beruvchi mehmonxonalar quyosh energiyasi, suv tejovchi jihozlar, LED yoritish va chiqindilarni saralash mezonlari asosida baholangan.
+                </div>
+              </div>
+            </div>
+
+            <!-- Featured Hotels Photo Gallery -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Mehmonxonalar fotogalereyasi</h2>
+                  <p class="panel-subtitle">Buxorodagi yetakchi mehmonxonalarning tashqi ko'rinishi, yulduz darajasi va eko-holati</p>
+                </div>
+              </div>
+              <div class="hotel-photo-grid" id="hotelPhotoGrid"></div>
+            </div>
+
+            <!-- Full Filterable & Sortable Hotels Registry Table -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Buxoro mehmonxonalari reyestri</h2>
+                  <p class="panel-subtitle">Har bir mehmonxonaning yulduz toifasi, sig'imi va eko-talablarga javob berish holati</p>
+                </div>
+                <div class="panel-controls">
+                  <button type="button" class="btn btn-secondary" id="exportHotelsCsvBtn">
+                    Mehmonxonalar CSV
+                  </button>
+                  <button type="button" class="btn btn-primary" id="addHotelBtn">
+                    + Mehmonxona qo'shish
+                  </button>
+                </div>
+              </div>
+
+              <div class="panel-controls" style="justify-content: space-between; border-top: 1px solid var(--border-hairline); padding-top: 16px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+                  <div class="segmented-control" role="group" aria-label="Yulduz toifasi bo'yicha filtrlash">
+                    <button type="button" class="seg-btn active" data-star-filter="all">Barchasi</button>
+                    <button type="button" class="seg-btn" data-star-filter="5">5★</button>
+                    <button type="button" class="seg-btn" data-star-filter="4">4★</button>
+                    <button type="button" class="seg-btn" data-star-filter="3">3★</button>
+                    <button type="button" class="seg-btn" data-star-filter="other">2★ / Butik</button>
+                  </div>
+
+                  <div class="segmented-control" role="group" aria-label="Eko-talab bo'yicha filtrlash">
+                    <button type="button" class="seg-btn active" data-eco-filter="all">Barcha holat</button>
+                    <button type="button" class="seg-btn" data-eco-filter="yes">Eko mos</button>
+                    <button type="button" class="seg-btn" data-eco-filter="partial">Jarayonda</button>
+                    <button type="button" class="seg-btn" data-eco-filter="no">Oddiy</button>
+                  </div>
+                </div>
+
+                <div class="search-input-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                  </svg>
+                  <input
+                    type="search"
+                    class="text-input"
+                    id="hotelSearchInput"
+                    placeholder="Mehmonxona yoki tuman..."
+                    aria-label="Mehmonxona nomi yoki hududi bo'yicha qidirish"
+                  />
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table id="hotelsTable">
+                  <thead>
+                    <tr>
+                      <th class="sortable" data-hotel-sort="name">Mehmonxona nomi <span class="sort-indicator" data-hotel-ind="name">↕</span></th>
+                      <th class="sortable" data-hotel-sort="district">Hudud <span class="sort-indicator" data-hotel-ind="district">↕</span></th>
+                      <th class="sortable" data-hotel-sort="stars">Yulduz toifasi <span class="sort-indicator" data-hotel-ind="stars">↕</span></th>
+                      <th class="sortable" data-hotel-sort="eco">Eko talablarga javobi <span class="sort-indicator" data-hotel-ind="eco">↕</span></th>
+                      <th>Eko choralar va izoh</th>
+                      <th class="num sortable" data-hotel-sort="rooms">Xonalar <span class="sort-indicator" data-hotel-ind="rooms">↕</span></th>
+                      <th class="num sortable" data-hotel-sort="beds">O'rin-joy <span class="sort-indicator" data-hotel-ind="beds">↕</span></th>
+                      <th class="num">Amal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hotelsTableBody"></tbody>
+                </table>
+
+                <div class="empty-state" id="hotelsEmptyState">
+                  <div>Tanlangan filtr bo'yicha mehmonxona topilmadi.</div>
+                  <button type="button" class="btn btn-secondary" id="resetHotelFiltersBtn">Filtrlarni tozalash</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <footer class="site-footer">
+            <div>Buxoro viloyati joylashtirish maskanlari statistikasi · Yillik tahliliy ma'lumotnoma</div>
+            <div>Raqamlarni va mehmonxonalar ro'yxatini muharrir orqali moslashtirishingiz mumkin</div>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <!-- Interactive Data Editor Modal -->
+    <div class="modal-backdrop" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="editorModalTitle">Statistik ma'lumotlarni tahrirlash</h2>
+            <p class="panel-subtitle" style="margin-top: 4px;">
+              Aniq raqamlaringizni kiriting — barcha grafiklar va jadvallar darhol yangilanadi.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="closeEditorBtn" aria-label="Yopish">Yopish</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Yil</th>
+                  <th class="num">Mehmonxonalar</th>
+                  <th class="num">Xostellar</th>
+                  <th class="num">Oilaviy uylar</th>
+                  <th class="num">Boshqalar</th>
+                  <th class="num">Xonalar</th>
+                  <th class="num">O'rin-joylar</th>
+                  <th class="num">Amal</th>
+                </tr>
+              </thead>
+              <tbody id="editorTableBody"></tbody>
+            </table>
+          </div>
+          <div>
+            <button type="button" class="btn btn-secondary" id="addYearRowBtn">+ Yangi yil qo'shish</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="resetDefaultDataBtn">Standart ma'lumotlarga qaytarish</button>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn btn-secondary" id="cancelEditorBtn">Bekor qilish</button>
+            <button type="button" class="btn btn-primary" id="saveEditorBtn">Saqlash va yangilash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Hotel Modal -->
+    <div class="modal-backdrop" id="hotelModal" role="dialog" aria-modal="true" aria-labelledby="hotelModalTitle">
+      <div class="modal-dialog" style="max-width: 620px;">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="hotelModalTitle">Yangi mehmonxona qo'shish</h2>
+            <p class="panel-subtitle" style="margin-top: 4px;">
+              Mehmonxona nomi, yulduz toifasi va ekologik talablarga moslik ma'lumotlarini kiriting.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="closeHotelModalBtn" aria-label="Yopish">Yopish</button>
+        </div>
+
+        <form id="hotelForm">
+          <div class="modal-body">
+            <div class="hotel-form-grid">
+              <div class="form-field full">
+                <label class="form-label" for="hotelNameInput">Mehmonxona nomi</label>
+                <input type="text" id="hotelNameInput" class="text-input" required placeholder="Masalan: Bukhara Heritage Plaza" />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="hotelDistrictInput">Hudud (Shahar / Tuman)</label>
+                <select id="hotelDistrictInput" class="select-input">
+                  <option value="Buxoro shahri">Buxoro shahri</option>
+                  <option value="Kogon sh. va tumani">Kogon sh. va tumani</option>
+                  <option value="G'ijduvon tumani">G'ijduvon tumani</option>
+                  <option value="Romitan tumani">Romitan tumani</option>
+                  <option value="Vobkent tumani">Vobkent tumani</option>
+                  <option value="Buxoro tumani">Buxoro tumani</option>
+                  <option value="Boshqa tumanlar">Boshqa tumanlar</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="hotelStarsInput">Yulduz toifasi</label>
+                <select id="hotelStarsInput" class="select-input">
+                  <option value="5">5 yulduzli (★★★★★)</option>
+                  <option value="4" selected>4 yulduzli (★★★★☆)</option>
+                  <option value="3">3 yulduzli (★★★☆☆)</option>
+                  <option value="2">2 yulduzli (★★☆☆☆)</option>
+                  <option value="0">Yulduzsiz / Butik mehmonxona</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="hotelEcoInput">Eko talablarga javob beradimi?</label>
+                <select id="hotelEcoInput" class="select-input">
+                  <option value="yes">Ha — Eko talablarga mos</option>
+                  <option value="partial">Jarayonda — Moslashtirilmoqda</option>
+                  <option value="no">Yo'q — Oddiy standart</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="hotelRoomsInput">Xonalar soni</label>
+                <input type="number" id="hotelRoomsInput" class="text-input" min="1" value="40" required />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="hotelBedsInput">O'rin-joylar sig'imi</label>
+                <input type="number" id="hotelBedsInput" class="text-input" min="1" value="80" required />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="hotelImagePresetInput">Rasm namunasi (ixtiyoriy)</label>
+                <select id="hotelImagePresetInput" class="select-input">
+                  <option value="">Rasmsiz (monogramma)</option>
+                  <option value="/src/assets/images/bukhara_luxury_palace_hotel_1797489065005.jpg">Saroy uslubidagi mehmonxona</option>
+                  <option value="/src/assets/images/bukhara_modern_fourstar_hotel_1797489065312.jpg">Zamonaviy shahar mehmonxonasi</option>
+                  <option value="/src/assets/images/bukhara_oldtown_boutique_hotel_1797489065216.jpg">Eski shahar butik mehmonxonasi</option>
+                  <option value="/src/assets/images/bukhara_courtyard_heritage_hotel_1797489065833.jpg">An'anaviy hovli mehmonxonasi</option>
+                  <option value="/src/assets/images/bukhara_eco_garden_hotel_1797489065758.jpg">Yashil eko-bog'li mehmonxona</option>
+                  <option value="/src/assets/images/bukhara_desert_eco_resort_1797489063655.jpg">Cho'l eko-kurort majmuasi</option>
+                </select>
+              </div>
+
+              <div class="form-field full">
+                <label class="form-label" for="hotelEcoNotesInput">Eko choralar va izoh</label>
+                <input type="text" id="hotelEcoNotesInput" class="text-input" placeholder="Masalan: Quyosh panellari, suv tejovchi tizim, chiqindilarni saralash" />
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="resetDefaultHotelsBtn">Standart ro'yxatga qaytarish</button>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn btn-secondary" id="cancelHotelModalBtn">Bekor qilish</button>
+              <button type="submit" class="btn btn-primary" id="saveHotelBtn">Saqlash</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        const STORAGE_KEY = 'bukhara_accommodation_stats_v1';
+        const HOTELS_STORAGE_KEY = 'bukhara_hotels_registry_v2';
+
+        const DEFAULT_YEARLY_DATA = [
+          { year: 2018, hotels: 94, hostels: 18, guesthouses: 42, other: 24, rooms: 3240, beds: 6850 },
+          { year: 2019, hotels: 118, hostels: 31, guesthouses: 76, other: 27, rooms: 4110, beds: 8740 },
+          { year: 2020, hotels: 124, hostels: 34, guesthouses: 92, other: 26, rooms: 4320, beds: 9180 },
+          { year: 2021, hotels: 142, hostels: 46, guesthouses: 128, other: 29, rooms: 4980, beds: 10820 },
+          { year: 2022, hotels: 165, hostels: 63, guesthouses: 164, other: 31, rooms: 5740, beds: 12690 },
+          { year: 2023, hotels: 186, hostels: 79, guesthouses: 198, other: 33, rooms: 6480, beds: 14520 },
+          { year: 2024, hotels: 207, hostels: 93, guesthouses: 221, other: 35, rooms: 7210, beds: 16380 },
+          { year: 2025, hotels: 228, hostels: 114, guesthouses: 244, other: 38, rooms: 7960, beds: 18450 }
+        ];
+
+        const DISTRICT_DATA = [
+          { name: 'Buxoro shahri', hotels: 168, hostels: 94, guesthouses: 186, other: 12 },
+          { name: 'Kogon sh. va tumani', hotels: 19, hostels: 8, guesthouses: 14, other: 6 },
+          { name: "G'ijduvon tumani", hotels: 14, hostels: 5, guesthouses: 16, other: 4 },
+          { name: 'Romitan tumani', hotels: 9, hostels: 3, guesthouses: 9, other: 5 },
+          { name: 'Vobkent tumani', hotels: 7, hostels: 2, guesthouses: 8, other: 4 },
+          { name: 'Buxoro tumani', hotels: 6, hostels: 2, guesthouses: 7, other: 4 },
+          { name: 'Boshqa tumanlar', hotels: 5, hostels: 0, guesthouses: 4, other: 3 }
+        ];
+
+        const DEFAULT_HOTELS = [
+          { id: 1, name: 'Bukhara Desert Oasis & Spa', district: 'Romitan tumani', stars: 5, eco: 'yes', ecoNotes: 'Quyosh elektr stansiyasi, bio-tozalash, cho\'l ekoturizmi', rooms: 52, beds: 110, image: '/src/assets/images/bukhara_desert_eco_resort_1797489063655.jpg' },
+          { id: 2, name: 'Amir Palace Luxury Bukhara', district: 'Buxoro shahri', stars: 5, eco: 'yes', ecoNotes: 'Aqlli energiya boshqaruvi, suvni qayta ishlash', rooms: 86, beds: 172, image: '/src/assets/images/bukhara_luxury_palace_hotel_1797489065005.jpg' },
+          { id: 3, name: 'Sahid Zarafshon Bukhara', district: 'Buxoro shahri', stars: 4, eco: 'yes', ecoNotes: 'Quyosh panellari, suv tejovchi tizimlar, LED yoritish', rooms: 148, beds: 296, image: '/src/assets/images/bukhara_modern_fourstar_hotel_1797489065312.jpg' },
+          { id: 4, name: 'Wyndham Bukhara', district: 'Buxoro shahri', stars: 4, eco: 'yes', ecoNotes: 'Green Key standartlari, bir martalik plastikni kamaytirish', rooms: 212, beds: 420, image: '' },
+          { id: 5, name: 'Mercure Bukhara Old Town', district: 'Buxoro shahri', stars: 4, eco: 'yes', ecoNotes: 'Energiya tejovchi sensorlar, suv filtrlash stansiyasi', rooms: 60, beds: 120, image: '/src/assets/images/bukhara_oldtown_boutique_hotel_1797489065216.jpg' },
+          { id: 6, name: 'Turon Plaza Bukhara', district: 'Buxoro shahri', stars: 4, eco: 'yes', ecoNotes: 'Chiqindilarni saralash, LED yoritish tizimi', rooms: 115, beds: 230, image: '' },
+          { id: 7, name: 'Asia Bukhara Hotel', district: 'Buxoro shahri', stars: 4, eco: 'yes', ecoNotes: 'Quyosh suv isitgichlari, yashil ichki hovli', rooms: 95, beds: 188, image: '' },
+          { id: 8, name: 'Bukhara Palace Hotel', district: 'Buxoro shahri', stars: 4, eco: 'partial', ecoNotes: 'LED yoritishga o\'tilgan, quyosh panellari o\'rnatilmoqda', rooms: 223, beds: 430, image: '' },
+          { id: 9, name: 'Devon Begi Heritage Hotel', district: 'Buxoro shahri', stars: 3, eco: 'yes', ecoNotes: 'Tabiiy loy va yog\'och materiallar, plastiksiz xizmat', rooms: 48, beds: 96, image: '' },
+          { id: 10, name: 'Lyabi House Hotel', district: 'Buxoro shahri', stars: 3, eco: 'yes', ecoNotes: 'Suv tejash jihozlari, mahalliy organik mahsulotlar', rooms: 39, beds: 78, image: '/src/assets/images/bukhara_courtyard_heritage_hotel_1797489065833.jpg' },
+          { id: 11, name: 'Omar Khayyam Hotel', district: 'Buxoro shahri', stars: 3, eco: 'yes', ecoNotes: 'Quyosh panellari va ekologik tozalash vositalari', rooms: 34, beds: 68, image: '' },
+          { id: 12, name: "G'ijduvon Grand Hotel", district: "G'ijduvon tumani", stars: 3, eco: 'yes', ecoNotes: 'Yashil hudud, quyosh yoritish va energiya nazorati', rooms: 44, beds: 88, image: '' },
+          { id: 13, name: 'Grand Nodirbek Hotel', district: 'Buxoro shahri', stars: 3, eco: 'partial', ecoNotes: 'Energiya tejovchi lampalar joriy etilgan', rooms: 54, beds: 108, image: '' },
+          { id: 14, name: 'Kogon Plaza Hotel', district: 'Kogon sh. va tumani', stars: 3, eco: 'no', ecoNotes: 'An\'anaviy kommunal tizim', rooms: 42, beds: 84, image: '' },
+          { id: 15, name: 'Malika Bukhara Hotel', district: 'Buxoro shahri', stars: 3, eco: 'no', ecoNotes: 'An\'anaviy ta\'minot tizimi', rooms: 36, beds: 72, image: '' },
+          { id: 16, name: 'Vobkent Caravan Hotel', district: 'Vobkent tumani', stars: 2, eco: 'no', ecoNotes: 'Asosiy talablarga muvofiq', rooms: 28, beds: 56, image: '' },
+          { id: 17, name: 'Komil Bukhara Boutique', district: 'Buxoro shahri', stars: 0, eco: 'yes', ecoNotes: 'Tarixiy binoni eko-restavratsiya qilish, plastiksiz hudud', rooms: 18, beds: 36, image: '/src/assets/images/bukhara_eco_garden_hotel_1797489065758.jpg' },
+          { id: 18, name: 'Sashabek Boutique Hotel', district: 'Buxoro shahri', stars: 0, eco: 'yes', ecoNotes: 'Qayta ishlangan qadoqlar, suv tejovchi kranlar', rooms: 22, beds: 44, image: '' }
+        ];
+
+        const COLORS = {
+          hotel: '#1D4ED8',
+          hostel: '#0D9488',
+          guesthouse: '#D97706',
+          other: '#64748B',
+          total: '#0F172A',
+          ecoYes: '#15803D',
+          ecoPartial: '#D97706',
+          ecoNo: '#94A3B8'
+        };
+
+        const state = {
+          data: loadInitialData(),
+          hotels: loadInitialHotels(),
+          range: 'all', // 'all' | '5y' | '3y'
+          metric: 'facilities', // 'facilities' | 'capacity'
+          chartType: 'line', // 'line' | 'bar'
+          compositionYear: null,
+          districtFilter: 'total',
+          searchQuery: '',
+          sortKey: 'year',
+          sortDir: 'asc',
+          hotelStarFilter: 'all',
+          hotelEcoFilter: 'all',
+          hotelSearch: '',
+          hotelSortKey: 'stars',
+          hotelSortDir: 'desc',
+          editingHotelId: null
+        };
+
+        let chartInstances = {
+          main: null,
+          composition: null,
+          growth: null,
+          district: null,
+          hotelsEco: null
+        };
+
+        function loadInitialHotels() {
+          try {
+            const raw = localStorage.getItem(HOTELS_STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                return parsed;
+              }
+            }
+          } catch (e) {}
+          return DEFAULT_HOTELS.map((h) => ({ ...h }));
+        }
+
+        function loadInitialData() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                return normalizeRows(parsed);
+              }
+            }
+          } catch (e) {
+            // Fallback silently to default data
+          }
+          return normalizeRows(DEFAULT_YEARLY_DATA);
+        }
+
+        function normalizeRows(rows) {
+          return rows
+            .map((r) => ({
+              year: Number(r.year) || 2025,
+              hotels: Math.max(0, Math.round(Number(r.hotels) || 0)),
+              hostels: Math.max(0, Math.round(Number(r.hostels) || 0)),
+              guesthouses: Math.max(0, Math.round(Number(r.guesthouses) || 0)),
+              other: Math.max(0, Math.round(Number(r.other) || 0)),
+              rooms: Math.max(0, Math.round(Number(r.rooms) || 0)),
+              beds: Math.max(0, Math.round(Number(r.beds) || 0))
+            }))
+            .sort((a, b) => a.year - b.year);
+        }
+
+        function enrichData(rows) {
+          return rows.map((row, idx) => {
+            const total = row.hotels + row.hostels + row.guesthouses + row.other;
+            let growth = null;
+            if (idx > 0) {
+              const prev = rows[idx - 1];
+              const prevTotal = prev.hotels + prev.hostels + prev.guesthouses + prev.other;
+              if (prevTotal > 0) {
+                growth = ((total - prevTotal) / prevTotal) * 100;
+              }
+            }
+            return { ...row, total, growth };
+          });
+        }
+
+        function getFilteredSeries() {
+          const enriched = enrichData(state.data);
+          if (state.range === '5y' && enriched.length > 5) {
+            return enriched.slice(-5);
+          }
+          if (state.range === '3y' && enriched.length > 3) {
+            return enriched.slice(-3);
+          }
+          return enriched;
+        }
+
+        function formatNum(num) {
+          return new Intl.NumberFormat('uz-UZ').format(num).replace(/,/g, ' ');
+        }
+
+        function formatGrowth(val) {
+          if (val === null || val === undefined || Number.isNaN(val)) return '—';
+          const sign = val > 0 ? '+' : '';
+          return `${sign}${val.toFixed(1)}%`;
+        }
+
+        function renderKpis(series) {
+          if (!series.length) return;
+          const latest = series[series.length - 1];
+          const prev = series.length > 1 ? series[series.length - 2] : null;
+
+          document.getElementById('kpiYearTotal').textContent = latest.year;
+          document.getElementById('kpiYearHotels').textContent = latest.year;
+          document.getElementById('kpiYearHostels').textContent = latest.year;
+          document.getElementById('kpiYearBeds').textContent = latest.year;
+
+          const firstYear = series[0].year;
+          document.getElementById('kickerRangeText').textContent =
+            firstYear === latest.year ? `${latest.year}-yil` : `${firstYear}–${latest.year} yillar`;
+
+          document.getElementById('kpiTotalFacilities').textContent = `${formatNum(latest.total)} ta`;
+          document.getElementById('kpiHotelsCount').textContent = `${formatNum(latest.hotels)} ta`;
+          document.getElementById('kpiHostelsCount').textContent = `${formatNum(latest.hostels)} ta`;
+          document.getElementById('kpiBedsCount').textContent = `${formatNum(latest.beds)} ta`;
+
+          if (prev) {
+            const totalDiffPct = prev.total > 0 ? ((latest.total - prev.total) / prev.total) * 100 : 0;
+            const hotelsDiffPct = prev.hotels > 0 ? ((latest.hotels - prev.hotels) / prev.hotels) * 100 : 0;
+            const hostelsDiffPct = prev.hostels > 0 ? ((latest.hostels - prev.hostels) / prev.hostels) * 100 : 0;
+            const bedsDiffPct = prev.beds > 0 ? ((latest.beds - prev.beds) / prev.beds) * 100 : 0;
+
+            setDelta('kpiTotalDelta', totalDiffPct, `${prev.year}-yilga nisbatan`);
+            setDelta('kpiHotelsDelta', hotelsDiffPct, `umumiy ulush: ${((latest.hotels / latest.total) * 100).toFixed(1)}%`);
+            setDelta('kpiHostelsDelta', hostelsDiffPct, `umumiy ulush: ${((latest.hostels / latest.total) * 100).toFixed(1)}%`);
+            setDelta('kpiBedsDelta', bedsDiffPct, `${formatNum(latest.rooms)} ta xona`);
+          } else {
+            document.getElementById('kpiTotalDelta').textContent = 'Tanlangan yil';
+            document.getElementById('kpiHotelsDelta').textContent = `Ulush: ${((latest.hotels / Math.max(1, latest.total)) * 100).toFixed(1)}%`;
+            document.getElementById('kpiHostelsDelta').textContent = `Ulush: ${((latest.hostels / Math.max(1, latest.total)) * 100).toFixed(1)}%`;
+            document.getElementById('kpiBedsDelta').textContent = `${formatNum(latest.rooms)} ta xona`;
+          }
+        }
+
+        function setDelta(elId, pct, contextText) {
+          const el = document.getElementById(elId);
+          const isPositive = pct >= 0;
+          const cls = isPositive ? 'delta-positive' : 'delta-negative';
+          const arrow = isPositive ? '↑' : '↓';
+          el.innerHTML = `<span class="${cls}">${arrow} ${formatGrowth(pct)}</span> <span>· ${contextText}</span>`;
+        }
+
+        function setupChartDefaults() {
+          if (typeof Chart === 'undefined') return false;
+          Chart.defaults.font.family = "'DM Sans', system-ui, sans-serif";
+          Chart.defaults.font.size = 12;
+          Chart.defaults.color = '#64748B';
+          Chart.defaults.plugins.tooltip.backgroundColor = '#0F172A';
+          Chart.defaults.plugins.tooltip.titleFont = { family: "'Plus Jakarta Sans', sans-serif", size: 13, weight: '600' };
+          Chart.defaults.plugins.tooltip.bodyFont = { family: "'JetBrains Mono', monospace", size: 12 };
+          Chart.defaults.plugins.tooltip.padding = 12;
+          Chart.defaults.plugins.tooltip.cornerRadius = 8;
+          return true;
+        }
+
+        function renderMainTrendChart(series) {
+          const canvas = document.getElementById('mainTrendChart');
+          const fallback = document.getElementById('mainTrendFallback');
+          const legendEl = document.getElementById('mainChartLegend');
+          const subtitleEl = document.getElementById('mainChartSubtitle');
+
+          if (typeof Chart === 'undefined') {
+            canvas.style.display = 'none';
+            fallback.style.display = 'flex';
+            return;
+          }
+
+          canvas.style.display = 'block';
+          fallback.style.display = 'none';
+
+          if (chartInstances.main) {
+            chartInstances.main.destroy();
+          }
+
+          const labels = series.map((d) => String(d.year));
+          const isLine = state.chartType === 'line';
+
+          let datasets = [];
+
+          if (state.metric === 'facilities') {
+            subtitleEl.textContent = "Joylashtirish maskanlari turlari kesimida yillik o'zgarishlar (dona)";
+            legendEl.innerHTML = `
+              <div class="legend-item"><span class="legend-swatch" style="background:${COLORS.hotel}"></span><span>Mehmonxonalar</span></div>
+              <div class="legend-item"><span class="legend-swatch" style="background:${COLORS.hostel}"></span><span>Xostellar</span></div>
+              <div class="legend-item"><span class="legend-swatch" style="background:${COLORS.guesthouse}"></span><span>Oilaviy mehmon uylari</span></div>
+              <div class="legend-item"><span class="legend-swatch" style="background:${COLORS.other}"></span><span>Boshqa maskanlar</span></div>
+            `;
+
+            datasets = [
+              {
+                label: 'Mehmonxonalar',
+                data: series.map((d) => d.hotels),
+                borderColor: COLORS.hotel,
+                backgroundColor: isLine ? 'rgba(29, 78, 216, 0.08)' : COLORS.hotel,
+                borderWidth: isLine ? 2.5 : 0,
+                tension: 0.3,
+                fill: isLine,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                borderRadius: isLine ? 0 : 4
+              },
+              {
+                label: 'Xostellar',
+                data: series.map((d) => d.hostels),
+                borderColor: COLORS.hostel,
+                backgroundColor: isLine ? 'rgba(13, 148, 136, 0.08)' : COLORS.hostel,
+                borderWidth: isLine ? 2.5 : 0,
+                tension: 0.3,
+                fill: false,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                borderRadius: isLine ? 0 : 4
+              },
+              {
+                label: 'Oilaviy mehmon uylari',
+                data: series.map((d) => d.guesthouses),
+                borderColor: COLORS.guesthouse,
+                backgroundColor: isLine ? 'rgba(217, 119, 6, 0.08)' : COLORS.guesthouse,
+                borderWidth: isLine ? 2.5 : 0,
+                tension: 0.3,
+                fill: false,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                borderRadius: isLine ? 0 : 4
+              },
+              {
+                label: 'Boshqa maskanlar',
+                data: series.map((d) => d.other),
+                borderColor: COLORS.other,
+                backgroundColor: isLine ? 'rgba(100, 116, 139, 0.08)' : COLORS.other,
+                borderWidth: isLine ? 2 : 0,
+                borderDash: isLine ? [5, 4] : [],
+                tension: 0.3,
+                fill: false,
+                pointRadius: 3.5,
+                pointHoverRadius: 5,
+                borderRadius: isLine ? 0 : 4
+              }
+            ];
+          } else {
+            subtitleEl.textContent = "Umumiy xonalar va o'rin-joylar sig'imining yillik dinamikasi";
+            legendEl.innerHTML = `
+              <div class="legend-item"><span class="legend-swatch" style="background:${COLORS.hotel}"></span><span>O'rin-joylar sig'imi</span></div>
+              <div class="legend-item"><span class="legend-swatch" style="background:${COLORS.hostel}"></span><span>Xonalar soni</span></div>
+            `;
+
+            datasets = [
+              {
+                label: "O'rin-joylar sig'imi",
+                data: series.map((d) => d.beds),
+                borderColor: COLORS.hotel,
+                backgroundColor: isLine ? 'rgba(29, 78, 216, 0.1)' : COLORS.hotel,
+                borderWidth: isLine ? 2.5 : 0,
+                tension: 0.3,
+                fill: isLine,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                borderRadius: isLine ? 0 : 4
+              },
+              {
+                label: 'Xonalar soni',
+                data: series.map((d) => d.rooms),
+                borderColor: COLORS.hostel,
+                backgroundColor: isLine ? 'rgba(13, 148, 136, 0.08)' : COLORS.hostel,
+                borderWidth: isLine ? 2.5 : 0,
+                tension: 0.3,
+                fill: false,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                borderRadius: isLine ? 0 : 4
+              }
+            ];
+          }
+
+          chartInstances.main = new Chart(canvas.getContext('2d'), {
+            type: state.chartType,
+            data: { labels, datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` ${ctx.dataset.label}: ${formatNum(ctx.parsed.y)}`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  stacked: !isLine && state.metric === 'facilities',
+                  grid: { display: false },
+                  border: { color: '#E2E8F0' }
+                },
+                y: {
+                  stacked: !isLine && state.metric === 'facilities',
+                  beginAtZero: true,
+                  grid: { color: '#F1F5F9' },
+                  border: { display: false },
+                  ticks: {
+                    callback: (value) => formatNum(value)
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        function syncCompositionSelect(series) {
+          const select = document.getElementById('compositionYearSelect');
+          const years = series.map((d) => d.year);
+          if (!state.compositionYear || !years.includes(state.compositionYear)) {
+            state.compositionYear = years[years.length - 1];
+          }
+          select.innerHTML = years
+            .slice()
+            .reverse()
+            .map((y) => `<option value="${y}" ${y === state.compositionYear ? 'selected' : ''}>${y}-yil</option>`)
+            .join('');
+        }
+
+        function renderCompositionChart(series) {
+          const item = series.find((d) => d.year === state.compositionYear) || series[series.length - 1];
+          if (!item) return;
+
+          document.getElementById('doughnutTotalVal').textContent = formatNum(item.total);
+
+          const breakdownItems = [
+            { name: 'Mehmonxonalar', count: item.hotels, color: COLORS.hotel },
+            { name: 'Xostellar', count: item.hostels, color: COLORS.hostel },
+            { name: 'Oilaviy mehmon uylari', count: item.guesthouses, color: COLORS.guesthouse },
+            { name: 'Boshqa maskanlar', count: item.other, color: COLORS.other }
+          ];
+
+          const listEl = document.getElementById('compositionBreakdown');
+          listEl.innerHTML = breakdownItems
+            .map((b) => {
+              const share = item.total > 0 ? ((b.count / item.total) * 100).toFixed(1) : '0.0';
+              return `
+                <div class="breakdown-row">
+                  <span class="breakdown-name">
+                    <span class="legend-swatch" style="background:${b.color}"></span>
+                    <span>${b.name}</span>
+                  </span>
+                  <span class="breakdown-nums">
+                    <span class="breakdown-count">${formatNum(b.count)}</span>
+                    <span class="breakdown-share">${share}%</span>
+                  </span>
+                </div>
+              `;
+            })
+            .join('');
+
+          if (typeof Chart === 'undefined') return;
+          const canvas = document.getElementById('compositionChart');
+          if (chartInstances.composition) {
+            chartInstances.composition.destroy();
+          }
+
+          chartInstances.composition = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: breakdownItems.map((b) => b.name),
+              datasets: [
+                {
+                  data: breakdownItems.map((b) => b.count),
+                  backgroundColor: breakdownItems.map((b) => b.color),
+                  borderColor: '#FFFFFF',
+                  borderWidth: 2,
+                  hoverOffset: 4
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '68%',
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => {
+                      const pct = item.total > 0 ? ((ctx.parsed / item.total) * 100).toFixed(1) : '0.0';
+                      return ` ${ctx.label}: ${formatNum(ctx.parsed)} ta (${pct}%)`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        function renderGrowthChart(series) {
+          if (typeof Chart === 'undefined') return;
+          const canvas = document.getElementById('growthRateChart');
+          if (chartInstances.growth) {
+            chartInstances.growth.destroy();
+          }
+
+          const allEnriched = enrichData(state.data);
+          const visibleYears = new Set(series.map((s) => s.year));
+          const growthRows = allEnriched.filter((r) => visibleYears.has(r.year) && r.growth !== null);
+
+          const labels = growthRows.map((r) => String(r.year));
+          const totalGrowth = growthRows.map((r) => Number(r.growth.toFixed(1)));
+
+          const hostelGrowth = growthRows.map((r) => {
+            const prevIdx = allEnriched.findIndex((x) => x.year === r.year) - 1;
+            if (prevIdx < 0) return 0;
+            const prevH = allEnriched[prevIdx].hostels;
+            return prevH > 0 ? Number((((r.hostels - prevH) / prevH) * 100).toFixed(1)) : 0;
+          });
+
+          chartInstances.growth = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: "Umumiy o'sish (%)",
+                  data: totalGrowth,
+                  backgroundColor: COLORS.hotel,
+                  borderRadius: 4
+                },
+                {
+                  label: "Xostellar o'sishi (%)",
+                  data: hostelGrowth,
+                  backgroundColor: COLORS.hostel,
+                  borderRadius: 4
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { boxWidth: 10, boxHeight: 10, usePointStyle: false, padding: 16 }
+                },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` ${ctx.dataset.label}: ${formatGrowth(ctx.parsed.y)}`
+                  }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, border: { color: '#E2E8F0' } },
+                y: {
+                  grid: { color: '#F1F5F9' },
+                  border: { display: false },
+                  ticks: { callback: (v) => `${v}%` }
+                }
+              }
+            }
+          });
+        }
+
+        function renderDistrictChart() {
+          if (typeof Chart === 'undefined') return;
+          const canvas = document.getElementById('districtChart');
+          if (chartInstances.district) {
+            chartInstances.district.destroy();
+          }
+
+          const filter = state.districtFilter;
+          const values = DISTRICT_DATA.map((d) => {
+            if (filter === 'hotels') return d.hotels;
+            if (filter === 'hostels') return d.hostels;
+            if (filter === 'guesthouses') return d.guesthouses;
+            return d.hotels + d.hostels + d.guesthouses + d.other;
+          });
+
+          const barColor =
+            filter === 'hotels'
+              ? COLORS.hotel
+              : filter === 'hostels'
+              ? COLORS.hostel
+              : filter === 'guesthouses'
+              ? COLORS.guesthouse
+              : '#1E3A8A';
+
+          chartInstances.district = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: DISTRICT_DATA.map((d) => d.name),
+              datasets: [
+                {
+                  label: 'Obyektlar soni',
+                  data: values,
+                  backgroundColor: barColor,
+                  borderRadius: 4,
+                  barThickness: 20
+                }
+              ]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` Obyektlar soni: ${formatNum(ctx.parsed.x)} ta`
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  beginAtZero: true,
+                  grid: { color: '#F1F5F9' },
+                  border: { display: false },
+                  ticks: { callback: (v) => formatNum(v) }
+                },
+                y: {
+                  grid: { display: false },
+                  border: { color: '#E2E8F0' }
+                }
+              }
+            }
+          });
+        }
+
+        function renderTable(series) {
+          const tbody = document.getElementById('statsTableBody');
+          const tfoot = document.getElementById('statsTableFoot');
+          const emptyState = document.getElementById('tableEmptyState');
+          const tableEl = document.getElementById('statsTable');
+
+          const query = state.searchQuery.trim().toLowerCase();
+          let rows = series.filter((r) => {
+            if (!query) return true;
+            return String(r.year).includes(query);
+          });
+
+          rows.sort((a, b) => {
+            const valA = a[state.sortKey] ?? -Infinity;
+            const valB = b[state.sortKey] ?? -Infinity;
+            if (valA < valB) return state.sortDir === 'asc' ? -1 : 1;
+            if (valA > valB) return state.sortDir === 'asc' ? 1 : -1;
+            return 0;
+          });
+
+          document.querySelectorAll('.sort-indicator').forEach((el) => {
+            const key = el.getAttribute('data-ind');
+            if (key === state.sortKey) {
+              el.textContent = state.sortDir === 'asc' ? '↑' : '↓';
+            } else {
+              el.textContent = '↕';
+            }
+          });
+
+          if (!rows.length) {
+            tbody.innerHTML = '';
+            tfoot.innerHTML = '';
+            tableEl.style.display = 'none';
+            emptyState.style.display = 'flex';
+            return;
+          }
+
+          tableEl.style.display = 'table';
+          emptyState.style.display = 'none';
+
+          tbody.innerHTML = rows
+            .map((r) => {
+              const growthClass =
+                r.growth === null ? '' : r.growth >= 0 ? 'delta-positive' : 'delta-negative';
+              return `
+                <tr>
+                  <td class="mono-num" style="font-weight: 600;">${r.year}</td>
+                  <td class="num mono-num">${formatNum(r.hotels)}</td>
+                  <td class="num mono-num">${formatNum(r.hostels)}</td>
+                  <td class="num mono-num">${formatNum(r.guesthouses)}</td>
+                  <td class="num mono-num">${formatNum(r.other)}</td>
+                  <td class="num mono-num" style="font-weight: 600;">${formatNum(r.total)}</td>
+                  <td class="num mono-num">${formatNum(r.rooms)}</td>
+                  <td class="num mono-num">${formatNum(r.beds)}</td>
+                  <td class="num mono-num ${growthClass}">${formatGrowth(r.growth)}</td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          const latest = rows[rows.length - 1];
+          const avgTotal = Math.round(rows.reduce((acc, r) => acc + r.total, 0) / rows.length);
+          const avgBeds = Math.round(rows.reduce((acc, r) => acc + r.beds, 0) / rows.length);
+
+          tfoot.innerHTML = `
+            <tr>
+              <td>O'rtacha (${rows.length} yil)</td>
+              <td class="num mono-num">${formatNum(Math.round(rows.reduce((s, r) => s + r.hotels, 0) / rows.length))}</td>
+              <td class="num mono-num">${formatNum(Math.round(rows.reduce((s, r) => s + r.hostels, 0) / rows.length))}</td>
+              <td class="num mono-num">${formatNum(Math.round(rows.reduce((s, r) => s + r.guesthouses, 0) / rows.length))}</td>
+              <td class="num mono-num">${formatNum(Math.round(rows.reduce((s, r) => s + r.other, 0) / rows.length))}</td>
+              <td class="num mono-num">${formatNum(avgTotal)}</td>
+              <td class="num mono-num">${formatNum(Math.round(rows.reduce((s, r) => s + r.rooms, 0) / rows.length))}</td>
+              <td class="num mono-num">${formatNum(avgBeds)}</td>
+              <td class="num mono-num">${latest ? formatGrowth(latest.growth) : '—'}</td>
+            </tr>
+          `;
+        }
+
+        function exportCsv() {
+          const enriched = enrichData(state.data);
+          const headers = [
+            'Yil',
+            'Mehmonxonalar',
+            'Xostellar',
+            'Oilaviy mehmon uylari',
+            'Boshqa maskanlar',
+            'Jami maskanlar',
+            'Xonalar soni',
+            "O'rin-joylar sig'imi",
+            "Yillik o'sish (%)"
+          ];
+          const lines = [headers.join(',')];
+          enriched.forEach((r) => {
+            lines.push(
+              [
+                r.year,
+                r.hotels,
+                r.hostels,
+                r.guesthouses,
+                r.other,
+                r.total,
+                r.rooms,
+                r.beds,
+                r.growth === null ? '' : r.growth.toFixed(1)
+              ].join(',')
+            );
+          });
+
+          const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'buxoro-joylashtirish-statistikasi.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        /* Editor Modal Logic */
+        let draftRows = [];
+
+        function openEditorModal() {
+          draftRows = state.data.map((r) => ({ ...r }));
+          renderEditorTable();
+          document.getElementById('editorModal').classList.add('open');
+        }
+
+        function closeEditorModal() {
+          document.getElementById('editorModal').classList.remove('open');
+        }
+
+        function renderEditorTable() {
+          const tbody = document.getElementById('editorTableBody');
+          tbody.innerHTML = draftRows
+            .map(
+              (r, idx) => `
+              <tr data-row-idx="${idx}">
+                <td><input type="number" class="editor-input year-col" data-field="year" value="${r.year}" min="2000" max="2100" /></td>
+                <td class="num"><input type="number" class="editor-input" data-field="hotels" value="${r.hotels}" min="0" /></td>
+                <td class="num"><input type="number" class="editor-input" data-field="hostels" value="${r.hostels}" min="0" /></td>
+                <td class="num"><input type="number" class="editor-input" data-field="guesthouses" value="${r.guesthouses}" min="0" /></td>
+                <td class="num"><input type="number" class="editor-input" data-field="other" value="${r.other}" min="0" /></td>
+                <td class="num"><input type="number" class="editor-input" data-field="rooms" value="${r.rooms}" min="0" /></td>
+                <td class="num"><input type="number" class="editor-input" data-field="beds" value="${r.beds}" min="0" /></td>
+                <td class="num">
+                  <button type="button" class="icon-btn-sm delete-row-btn" data-idx="${idx}" title="Qatorni o'chirish" aria-label="Qatorni o'chirish">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 6h18"></path>
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            `
+            )
+            .join('');
+        }
+
+        function syncDraftFromInputs() {
+          const rows = document.querySelectorAll('#editorTableBody tr');
+          rows.forEach((tr, idx) => {
+            if (!draftRows[idx]) return;
+            tr.querySelectorAll('input').forEach((inp) => {
+              const field = inp.getAttribute('data-field');
+              draftRows[idx][field] = Math.max(0, Math.round(Number(inp.value) || 0));
+            });
+          });
+        }
+
+        function getInitials(name) {
+          return String(name || 'BX')
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((w) => w[0] || '')
+            .join('')
+            .toUpperCase();
+        }
+
+        function renderHotelPhotoGallery() {
+          const grid = document.getElementById('hotelPhotoGrid');
+          const withPhotos = state.hotels.filter((h) => Boolean(h.image)).slice(0, 6);
+
+          if (!withPhotos.length) {
+            grid.innerHTML = `<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 14px;">Rasmli mehmonxonalar topilmadi. "+ Mehmonxona qo'shish" tugmasi orqali rasm biriktirishingiz mumkin.</div>`;
+            return;
+          }
+
+          grid.innerHTML = withPhotos
+            .map(
+              (h) => `
+              <article class="hotel-card">
+                <div class="hotel-card-media">
+                  <img
+                    src="${escapeHtml(h.image)}"
+                    alt="${escapeHtml(h.name)} — ${escapeHtml(h.district)}"
+                    referrerpolicy="no-referrer"
+                    loading="lazy"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="hotel-media-fallback">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M3 21h18"></path>
+                      <path d="M5 21V7l8-4v18"></path>
+                      <path d="M19 21V11l-6-4"></path>
+                    </svg>
+                    <span>${escapeHtml(h.name)}</span>
+                  </div>
+                </div>
+                <div class="hotel-card-body">
+                  <h3 class="hotel-card-title">${escapeHtml(h.name)}</h3>
+                  <div class="hotel-card-meta">
+                    <span>${escapeHtml(h.district)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span class="mono-num">${formatNum(h.rooms)} xona</span>
+                    <span aria-hidden="true">·</span>
+                    <span class="mono-num">${formatNum(h.beds)} o'rin</span>
+                  </div>
+                  <p class="hotel-card-note">${escapeHtml(h.ecoNotes || 'Standart xizmat ko\'rsatish')}</p>
+                  <div class="hotel-card-ratings">
+                    ${formatStarsHtml(h.stars)}
+                    ${formatEcoHtml(h.eco)}
+                  </div>
+                </div>
+              </article>
+            `
+            )
+            .join('');
+        }
+
+        function renderHotelsSummary() {
+          const hotels = state.hotels;
+          const total = hotels.length;
+          const ecoYes = hotels.filter((h) => h.eco === 'yes').length;
+          const ecoPartial = hotels.filter((h) => h.eco === 'partial').length;
+          const ecoNo = hotels.filter((h) => h.eco === 'no').length;
+          const highStar = hotels.filter((h) => h.stars >= 4).length;
+
+          const items = [
+            { label: "Ro'yxatdagi jami mehmonxonalar", count: total, pct: '100%', color: COLORS.hotel },
+            { label: 'Eko talablarga to\'liq mos', count: ecoYes, pct: total ? `${((ecoYes / total) * 100).toFixed(1)}%` : '0%', color: COLORS.ecoYes },
+            { label: 'Moslashtirilmoqda (jarayonda)', count: ecoPartial, pct: total ? `${((ecoPartial / total) * 100).toFixed(1)}%` : '0%', color: COLORS.ecoPartial },
+            { label: 'Oddiy standartdagi mehmonxonalar', count: ecoNo, pct: total ? `${((ecoNo / total) * 100).toFixed(1)}%` : '0%', color: COLORS.ecoNo },
+            { label: '4 va 5 yulduzli mehmonxonalar', count: highStar, pct: total ? `${((highStar / total) * 100).toFixed(1)}%` : '0%', color: '#1E3A8A' }
+          ];
+
+          document.getElementById('hotelsSummaryList').innerHTML = items
+            .map(
+              (item) => `
+              <div class="breakdown-row">
+                <span class="breakdown-name">
+                  <span class="legend-swatch" style="background:${item.color}"></span>
+                  <span>${item.label}</span>
+                </span>
+                <span class="breakdown-nums">
+                  <span class="breakdown-count">${formatNum(item.count)} ta</span>
+                  <span class="breakdown-share">${item.pct}</span>
+                </span>
+              </div>
+            `
+            )
+            .join('');
+        }
+
+        function renderHotelsEcoChart() {
+          if (typeof Chart === 'undefined') return;
+          const canvas = document.getElementById('hotelsEcoChart');
+          if (chartInstances.hotelsEco) {
+            chartInstances.hotelsEco.destroy();
+          }
+
+          const categories = [
+            { label: '5 yulduz', match: (s) => s === 5 },
+            { label: '4 yulduz', match: (s) => s === 4 },
+            { label: '3 yulduz', match: (s) => s === 3 },
+            { label: '2 yulduz', match: (s) => s === 2 },
+            { label: 'Butik / Yulduzsiz', match: (s) => s === 0 || s === 1 }
+          ];
+
+          const yesData = categories.map((c) => state.hotels.filter((h) => c.match(h.stars) && h.eco === 'yes').length);
+          const partialData = categories.map((c) => state.hotels.filter((h) => c.match(h.stars) && h.eco === 'partial').length);
+          const noData = categories.map((c) => state.hotels.filter((h) => c.match(h.stars) && h.eco === 'no').length);
+
+          chartInstances.hotelsEco = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: categories.map((c) => c.label),
+              datasets: [
+                {
+                  label: 'Eko talablarga mos',
+                  data: yesData,
+                  backgroundColor: COLORS.ecoYes,
+                  borderRadius: 4
+                },
+                {
+                  label: 'Moslashtirilmoqda',
+                  data: partialData,
+                  backgroundColor: COLORS.ecoPartial,
+                  borderRadius: 4
+                },
+                {
+                  label: 'Oddiy standart',
+                  data: noData,
+                  backgroundColor: COLORS.ecoNo,
+                  borderRadius: 4
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { boxWidth: 10, boxHeight: 10, padding: 16 }
+                },
+                tooltip: {
+                  callbacks: {
+                    label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y} ta`
+                  }
+                }
+              },
+              scales: {
+                x: { stacked: true, grid: { display: false }, border: { color: '#E2E8F0' } },
+                y: {
+                  stacked: true,
+                  beginAtZero: true,
+                  ticks: { stepSize: 1 },
+                  grid: { color: '#F1F5F9' },
+                  border: { display: false }
+                }
+              }
+            }
+          });
+        }
+
+        function formatStarsHtml(stars) {
+          if (!stars || stars === 0) {
+            return `<span class="stars-wrap"><span class="stars-label">Yulduzsiz · Butik</span></span>`;
+          }
+          const filled = '★'.repeat(stars);
+          const empty = '☆'.repeat(Math.max(0, 5 - stars));
+          return `
+            <span class="stars-wrap" aria-label="${stars} yulduzli">
+              <span class="stars-glyphs">${filled}<span class="stars-empty">${empty}</span></span>
+              <span class="stars-label">${stars} yulduz</span>
+            </span>
+          `;
+        }
+
+        function formatEcoHtml(eco) {
+          if (eco === 'yes') {
+            return `<span class="eco-status eco-yes"><span aria-hidden="true">✓</span> Javob beradi</span>`;
+          }
+          if (eco === 'partial') {
+            return `<span class="eco-status eco-partial"><span aria-hidden="true">◐</span> Jarayonda</span>`;
+          }
+          return `<span class="eco-status eco-no"><span aria-hidden="true">—</span> Javob bermaydi</span>`;
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function renderHotelsTable() {
+          const tbody = document.getElementById('hotelsTableBody');
+          const tableEl = document.getElementById('hotelsTable');
+          const emptyEl = document.getElementById('hotelsEmptyState');
+
+          const q = state.hotelSearch.trim().toLowerCase();
+          let list = state.hotels.filter((h) => {
+            if (state.hotelStarFilter === '5' && h.stars !== 5) return false;
+            if (state.hotelStarFilter === '4' && h.stars !== 4) return false;
+            if (state.hotelStarFilter === '3' && h.stars !== 3) return false;
+            if (state.hotelStarFilter === 'other' && h.stars > 2) return false;
+            if (state.hotelEcoFilter !== 'all' && h.eco !== state.hotelEcoFilter) return false;
+            if (q && !h.name.toLowerCase().includes(q) && !h.district.toLowerCase().includes(q) && !(h.ecoNotes || '').toLowerCase().includes(q)) {
+              return false;
+            }
+            return true;
+          });
+
+          const ecoRank = { yes: 3, partial: 2, no: 1 };
+          list.sort((a, b) => {
+            let valA = a[state.hotelSortKey];
+            let valB = b[state.hotelSortKey];
+            if (state.hotelSortKey === 'eco') {
+              valA = ecoRank[a.eco] || 0;
+              valB = ecoRank[b.eco] || 0;
+            }
+            if (typeof valA === 'string') {
+              return state.hotelSortDir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            }
+            if (valA < valB) return state.hotelSortDir === 'asc' ? -1 : 1;
+            if (valA > valB) return state.hotelSortDir === 'asc' ? 1 : -1;
+            return 0;
+          });
+
+          document.querySelectorAll('[data-hotel-ind]').forEach((el) => {
+            const key = el.getAttribute('data-hotel-ind');
+            if (key === state.hotelSortKey) {
+              el.textContent = state.hotelSortDir === 'asc' ? '↑' : '↓';
+            } else {
+              el.textContent = '↕';
+            }
+          });
+
+          if (!list.length) {
+            tbody.innerHTML = '';
+            tableEl.style.display = 'none';
+            emptyEl.style.display = 'flex';
+            return;
+          }
+
+          tableEl.style.display = 'table';
+          emptyEl.style.display = 'none';
+
+          tbody.innerHTML = list
+            .map((h) => {
+              const thumbHtml = h.image
+                ? `<img class="hotel-thumb" src="${escapeHtml(h.image)}" alt="${escapeHtml(h.name)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML='<span class=\\'hotel-thumb-mono\\'>${escapeHtml(getInitials(h.name))}</span>';" />`
+                : `<span class="hotel-thumb-mono" aria-hidden="true">${escapeHtml(getInitials(h.name))}</span>`;
+
+              return `
+              <tr>
+                <td style="font-weight: 600;">
+                  <div class="hotel-name-cell">
+                    ${thumbHtml}
+                    <span>${escapeHtml(h.name)}</span>
+                  </div>
+                </td>
+                <td style="color: var(--text-secondary);">${escapeHtml(h.district)}</td>
+                <td>${formatStarsHtml(h.stars)}</td>
+                <td>${formatEcoHtml(h.eco)}</td>
+                <td class="eco-criteria-cell">${escapeHtml(h.ecoNotes || '—')}</td>
+                <td class="num mono-num">${formatNum(h.rooms)}</td>
+                <td class="num mono-num">${formatNum(h.beds)}</td>
+                <td class="num">
+                  <div class="table-row-actions">
+                    <button type="button" class="icon-btn-edit edit-hotel-btn" data-hotel-id="${h.id}" title="Tahrirlash" aria-label="Mehmonxonani tahrirlash">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="icon-btn-sm delete-hotel-btn" data-hotel-id="${h.id}" title="O'chirish" aria-label="Mehmonxonani o'chirish">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18"></path>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+            })
+            .join('');
+        }
+
+        function exportHotelsCsv() {
+          const ecoText = { yes: 'Javob beradi', partial: 'Jarayonda', no: 'Javob bermaydi' };
+          const headers = ['Mehmonxona nomi', 'Hudud', 'Yulduz toifasi', 'Eko talablarga mosligi', 'Eko choralar', 'Xonalar', "O'rin-joylar"];
+          const lines = [headers.join(',')];
+          state.hotels.forEach((h) => {
+            lines.push(
+              [
+                `"${String(h.name).replace(/"/g, '""')}"`,
+                `"${String(h.district).replace(/"/g, '""')}"`,
+                h.stars === 0 ? 'Butik / Yulduzsiz' : `${h.stars} yulduz`,
+                ecoText[h.eco] || h.eco,
+                `"${String(h.ecoNotes || '').replace(/"/g, '""')}"`,
+                h.rooms,
+                h.beds
+              ].join(',')
+            );
+          });
+          const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'buxoro-mehmonxonalar-reyestri.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        function openHotelModal(hotelId = null) {
+          state.editingHotelId = hotelId;
+          const modal = document.getElementById('hotelModal');
+          const title = document.getElementById('hotelModalTitle');
+
+          if (hotelId !== null) {
+            const h = state.hotels.find((x) => x.id === hotelId);
+            if (!h) return;
+            title.textContent = "Mehmonxona ma'lumotlarini tahrirlash";
+            document.getElementById('hotelNameInput').value = h.name;
+            document.getElementById('hotelDistrictInput').value = h.district;
+            document.getElementById('hotelStarsInput').value = String(h.stars);
+            document.getElementById('hotelEcoInput').value = h.eco;
+            document.getElementById('hotelRoomsInput').value = h.rooms;
+            document.getElementById('hotelBedsInput').value = h.beds;
+            document.getElementById('hotelImagePresetInput').value = h.image || '';
+            document.getElementById('hotelEcoNotesInput').value = h.ecoNotes || '';
+          } else {
+            title.textContent = "Yangi mehmonxona qo'shish";
+            document.getElementById('hotelForm').reset();
+            document.getElementById('hotelStarsInput').value = '4';
+            document.getElementById('hotelEcoInput').value = 'yes';
+            document.getElementById('hotelRoomsInput').value = 40;
+            document.getElementById('hotelBedsInput').value = 80;
+            document.getElementById('hotelImagePresetInput').value = '';
+          }
+
+          modal.classList.add('open');
+        }
+
+        function closeHotelModal() {
+          document.getElementById('hotelModal').classList.remove('open');
+          state.editingHotelId = null;
+        }
+
+        function renderHotelsSection() {
+          renderHotelsSummary();
+          renderHotelsEcoChart();
+          renderHotelPhotoGallery();
+          renderHotelsTable();
+        }
+
+        function renderAll() {
+          const series = getFilteredSeries();
+          renderKpis(series);
+          syncCompositionSelect(series);
+          renderMainTrendChart(series);
+          renderCompositionChart(series);
+          renderGrowthChart(series);
+          renderDistrictChart();
+          renderTable(series);
+          renderHotelsSection();
+        }
+
+        function bindEvents() {
+          // Segmented range filter
+          document.querySelectorAll('[data-range]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('[data-range]').forEach((b) => b.classList.remove('active'));
+              btn.classList.add('active');
+              state.range = btn.getAttribute('data-range');
+              renderAll();
+            });
+          });
+
+          // Metric toggle
+          document.querySelectorAll('[data-metric]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('[data-metric]').forEach((b) => b.classList.remove('active'));
+              btn.classList.add('active');
+              state.metric = btn.getAttribute('data-metric');
+              renderMainTrendChart(getFilteredSeries());
+            });
+          });
+
+          // Chart type toggle
+          document.querySelectorAll('[data-chart-type]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('[data-chart-type]').forEach((b) => b.classList.remove('active'));
+              btn.classList.add('active');
+              state.chartType = btn.getAttribute('data-chart-type');
+              renderMainTrendChart(getFilteredSeries());
+            });
+          });
+
+          // Composition year select
+          document.getElementById('compositionYearSelect').addEventListener('change', (e) => {
+            state.compositionYear = Number(e.target.value);
+            renderCompositionChart(getFilteredSeries());
+          });
+
+          // District category filter
+          document.getElementById('districtFilterSelect').addEventListener('change', (e) => {
+            state.districtFilter = e.target.value;
+            renderDistrictChart();
+          });
+
+          // Table search
+          document.getElementById('tableSearchInput').addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            renderTable(getFilteredSeries());
+          });
+
+          document.getElementById('clearSearchBtn').addEventListener('click', () => {
+            state.searchQuery = '';
+            document.getElementById('tableSearchInput').value = '';
+            renderTable(getFilteredSeries());
+          });
+
+          // Table column sort
+          document.querySelectorAll('th.sortable').forEach((th) => {
+            th.addEventListener('click', () => {
+              const key = th.getAttribute('data-sort');
+              if (state.sortKey === key) {
+                state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+              } else {
+                state.sortKey = key;
+                state.sortDir = key === 'year' ? 'asc' : 'desc';
+              }
+              renderTable(getFilteredSeries());
+            });
+          });
+
+          // Export CSV buttons
+          document.getElementById('exportCsvTopBtn').addEventListener('click', exportCsv);
+          document.getElementById('exportCsvSidebarBtn').addEventListener('click', exportCsv);
+
+          // Editor modal controls
+          document.getElementById('openEditorTopBtn').addEventListener('click', openEditorModal);
+          document.getElementById('openEditorSidebarBtn').addEventListener('click', () => {
+            closeMobileSidebar();
+            openEditorModal();
+          });
+          document.getElementById('closeEditorBtn').addEventListener('click', closeEditorModal);
+          document.getElementById('cancelEditorBtn').addEventListener('click', closeEditorModal);
+          document.getElementById('editorModal').addEventListener('click', (e) => {
+            if (e.target.id === 'editorModal') closeEditorModal();
+          });
+
+          document.getElementById('editorTableBody').addEventListener('click', (e) => {
+            const btn = e.target.closest('.delete-row-btn');
+            if (!btn) return;
+            syncDraftFromInputs();
+            if (draftRows.length <= 1) return;
+            const idx = Number(btn.getAttribute('data-idx'));
+            draftRows.splice(idx, 1);
+            renderEditorTable();
+          });
+
+          document.getElementById('addYearRowBtn').addEventListener('click', () => {
+            syncDraftFromInputs();
+            const last = draftRows[draftRows.length - 1] || {
+              year: 2025,
+              hotels: 228,
+              hostels: 114,
+              guesthouses: 244,
+              other: 38,
+              rooms: 7960,
+              beds: 18450
+            };
+            draftRows.push({
+              year: last.year + 1,
+              hotels: Math.round(last.hotels * 1.08),
+              hostels: Math.round(last.hostels * 1.12),
+              guesthouses: Math.round(last.guesthouses * 1.08),
+              other: last.other + 2,
+              rooms: Math.round(last.rooms * 1.08),
+              beds: Math.round(last.beds * 1.09)
+            });
+            renderEditorTable();
+          });
+
+          document.getElementById('resetDefaultDataBtn').addEventListener('click', () => {
+            draftRows = normalizeRows(DEFAULT_YEARLY_DATA);
+            try {
+              localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+            renderEditorTable();
+          });
+
+          document.getElementById('saveEditorBtn').addEventListener('click', () => {
+            syncDraftFromInputs();
+            state.data = normalizeRows(draftRows);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+            } catch (e) {}
+            closeEditorModal();
+            renderAll();
+          });
+
+          // Sidebar active navigation & mobile drawer
+          const sidebar = document.getElementById('sidebar');
+          const overlay = document.getElementById('sidebarOverlay');
+          const menuBtn = document.getElementById('mobileMenuBtn');
+
+          function closeMobileSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+
+          menuBtn.addEventListener('click', () => {
+            const isOpen = sidebar.classList.toggle('open');
+            overlay.classList.toggle('open', isOpen);
+            menuBtn.setAttribute('aria-expanded', String(isOpen));
+          });
+
+          overlay.addEventListener('click', closeMobileSidebar);
+
+          document.querySelectorAll('.sidebar-nav a[data-nav]').forEach((link) => {
+            link.addEventListener('click', () => {
+              document.querySelectorAll('.sidebar-nav a[data-nav]').forEach((l) => l.classList.remove('active'));
+              link.classList.add('active');
+              closeMobileSidebar();
+            });
+          });
+
+          // Hotels registry filters, search, sort & modal
+          document.querySelectorAll('[data-star-filter]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('[data-star-filter]').forEach((b) => b.classList.remove('active'));
+              btn.classList.add('active');
+              state.hotelStarFilter = btn.getAttribute('data-star-filter');
+              renderHotelsTable();
+            });
+          });
+
+          document.querySelectorAll('[data-eco-filter]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              document.querySelectorAll('[data-eco-filter]').forEach((b) => b.classList.remove('active'));
+              btn.classList.add('active');
+              state.hotelEcoFilter = btn.getAttribute('data-eco-filter');
+              renderHotelsTable();
+            });
+          });
+
+          document.getElementById('hotelSearchInput').addEventListener('input', (e) => {
+            state.hotelSearch = e.target.value;
+            renderHotelsTable();
+          });
+
+          document.getElementById('resetHotelFiltersBtn').addEventListener('click', () => {
+            state.hotelStarFilter = 'all';
+            state.hotelEcoFilter = 'all';
+            state.hotelSearch = '';
+            document.getElementById('hotelSearchInput').value = '';
+            document.querySelectorAll('[data-star-filter]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-star-filter') === 'all'));
+            document.querySelectorAll('[data-eco-filter]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-eco-filter') === 'all'));
+            renderHotelsTable();
+          });
+
+          document.querySelectorAll('th[data-hotel-sort]').forEach((th) => {
+            th.addEventListener('click', () => {
+              const key = th.getAttribute('data-hotel-sort');
+              if (state.hotelSortKey === key) {
+                state.hotelSortDir = state.hotelSortDir === 'asc' ? 'desc' : 'asc';
+              } else {
+                state.hotelSortKey = key;
+                state.hotelSortDir = key === 'name' || key === 'district' ? 'asc' : 'desc';
+              }
+              renderHotelsTable();
+            });
+          });
+
+          document.getElementById('exportHotelsCsvBtn').addEventListener('click', exportHotelsCsv);
+          document.getElementById('addHotelBtn').addEventListener('click', () => openHotelModal(null));
+          document.getElementById('closeHotelModalBtn').addEventListener('click', closeHotelModal);
+          document.getElementById('cancelHotelModalBtn').addEventListener('click', closeHotelModal);
+          document.getElementById('hotelModal').addEventListener('click', (e) => {
+            if (e.target.id === 'hotelModal') closeHotelModal();
+          });
+
+          document.getElementById('hotelsTableBody').addEventListener('click', (e) => {
+            const editBtn = e.target.closest('.edit-hotel-btn');
+            if (editBtn) {
+              openHotelModal(Number(editBtn.getAttribute('data-hotel-id')));
+              return;
+            }
+            const delBtn = e.target.closest('.delete-hotel-btn');
+            if (delBtn) {
+              const id = Number(delBtn.getAttribute('data-hotel-id'));
+              state.hotels = state.hotels.filter((h) => h.id !== id);
+              try {
+                localStorage.setItem(HOTELS_STORAGE_KEY, JSON.stringify(state.hotels));
+              } catch (err) {}
+              renderHotelsSection();
+            }
+          });
+
+          document.getElementById('resetDefaultHotelsBtn').addEventListener('click', () => {
+            state.hotels = DEFAULT_HOTELS.map((h) => ({ ...h }));
+            try {
+              localStorage.removeItem(HOTELS_STORAGE_KEY);
+            } catch (e) {}
+            closeHotelModal();
+            renderHotelsSection();
+          });
+
+          document.getElementById('hotelForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const payload = {
+              id: state.editingHotelId !== null ? state.editingHotelId : Date.now(),
+              name: document.getElementById('hotelNameInput').value.trim(),
+              district: document.getElementById('hotelDistrictInput').value,
+              stars: Number(document.getElementById('hotelStarsInput').value),
+              eco: document.getElementById('hotelEcoInput').value,
+              rooms: Math.max(1, Math.round(Number(document.getElementById('hotelRoomsInput').value) || 1)),
+              beds: Math.max(1, Math.round(Number(document.getElementById('hotelBedsInput').value) || 1)),
+              image: document.getElementById('hotelImagePresetInput').value,
+              ecoNotes: document.getElementById('hotelEcoNotesInput').value.trim()
+            };
+
+            if (!payload.name) return;
+
+            if (state.editingHotelId !== null) {
+              state.hotels = state.hotels.map((h) => (h.id === state.editingHotelId ? payload : h));
+            } else {
+              state.hotels.unshift(payload);
+            }
+
+            try {
+              localStorage.setItem(HOTELS_STORAGE_KEY, JSON.stringify(state.hotels));
+            } catch (err) {}
+            closeHotelModal();
+            renderHotelsSection();
+          });
+        }
+
+        setupChartDefaults();
+        bindEvents();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>
